@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recordale a Riki">
+<meta name="theme-color" content="#f6f7f8">
+<title>Recordale a Riki</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%232c6cc0'/><path d='M30 52l14 14 28-32' stroke='white' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fondo: #f6f7f8; --panel: #ffffff; --linea: #e2e5e8; --texto: #1c2024; --tenue: #6f7780;
+    --acento: #2c6cc0; --acento-texto: #ffffff; --ok: #2f8f5b; --alerta: #c43d28;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #151a1e; --panel: #1e252b; --linea: #2f3a43; --texto: #e7ecef; --tenue: #95a3ad;
+      --acento: #5aa6e6; --acento-texto: #0e1a22; --ok: #5cb88a; --alerta: #ec6a52;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--fondo); color: var(--texto);
+    font: 17px/1.45 Archivo, "Segoe UI", Arial, sans-serif;
+    min-height: 100vh; display: flex; justify-content: center;
+    padding: calc(env(safe-area-inset-top, 0px) + 28px) 16px 40px;
+  }
+  main { width: 100%; max-width: 480px; }
+  h1 { font-size: 30px; font-weight: 800; font-stretch: 85%; letter-spacing: -.01em; margin: 0 0 4px; line-height: 1.05; }
+  .bajada { color: var(--tenue); margin: 0 0 24px; }
+  form { background: var(--panel); border: 1px solid var(--linea); border-radius: 14px; padding: 20px; display: grid; gap: 18px; }
+  label { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
+  .opcional { color: var(--tenue); font-weight: 400; }
+  input, select, textarea, button { font: inherit; color: inherit; }
+  input[type=text], input[type=password], input[type=date], select, textarea {
+    width: 100%; background: var(--fondo); border: 1px solid var(--linea); border-radius: 9px;
+    padding: 11px 12px; font-weight: 400; font-size: 17px;
+  }
+  textarea { resize: vertical; min-height: 78px; }
+  :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+  .dias { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dia { background: transparent; border: 1px solid var(--linea); border-radius: 999px; padding: 7px 14px; font-size: 15px; cursor: pointer; }
+  .dia[aria-pressed=true] { background: var(--texto); border-color: var(--texto); color: var(--fondo); font-weight: 600; }
+  .enviar { background: var(--acento); color: var(--acento-texto); border: 0; border-radius: 10px; padding: 13px; font-weight: 700; font-size: 17px; cursor: pointer; }
+  .enviar:disabled { opacity: .6; cursor: default; }
+  .aviso { min-height: 1.4em; margin: 0; font-size: 15px; }
+  .aviso.error { color: var(--alerta); }
+  .aviso.ok { color: var(--ok); font-weight: 600; }
+  .listo { text-align: center; padding: 30px 10px; display: none; }
+  .listo .tilde { width: 64px; height: 64px; border-radius: 50%; background: var(--ok); color: #fff; display: grid; place-items: center; margin: 0 auto 14px; font-size: 34px; font-weight: 700; }
+  .listo h2 { margin: 0 0 6px; font-size: 22px; }
+  .listo p { color: var(--tenue); margin: 0 0 20px; }
+  .secundario { background: transparent; border: 1px solid var(--linea); border-radius: 10px; padding: 11px 18px; cursor: pointer; }
+  .pie { color: var(--tenue); font-size: 13px; margin-top: 16px; text-align: center; }
+  .pie button { background: none; border: 0; color: var(--tenue); text-decoration: underline; cursor: pointer; font-size: 13px; padding: 0; }
+  .oculto { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Recordale algo a Riki</h1>
+  <p class="bajada">Dejale un recordatorio con fecha. Le aparece en su agenda.</p>
+
+  <form id="form" autocomplete="on">
+    <label id="campoClave" class="oculto">Clave
+      <input type="password" id="clave" inputmode="numeric" autocomplete="off" placeholder="La clave que te pasó Riki">
+    </label>
+    <label>Tu nombre
+      <input type="text" id="nombre" maxlength="40" autocomplete="given-name" placeholder="Ej.: Agustina">
+    </label>
+    <label>¿Qué tiene que recordar?
+      <textarea id="motivo" maxlength="200" placeholder="Ej.: Llevar a Valentino al médico"></textarea>
+    </label>
+    <div>
+      <label for="fecha" style="margin-bottom:8px">¿Para cuándo?</label>
+      <div class="dias" id="dias" role="group" aria-label="Día"></div>
+      <input type="date" id="fecha" style="margin-top:10px">
+    </div>
+    <label id="campoProyecto" class="oculto"><span>Proyecto <span class="opcional">(opcional)</span></span>
+      <select id="proyecto"><option value="">Ninguno</option></select>
+    </label>
+    <button class="enviar" id="enviar" type="submit">Enviar recordatorio</button>
+    <p class="aviso" id="aviso" role="status"></p>
+  </form>
+
+  <section class="listo" id="listo">
+    <div class="tilde">✓</div>
+    <h2>¡Listo!</h2>
+    <p id="listoTexto">Riki ya lo tiene en su agenda.</p>
+    <button class="secundario" type="button" id="otro">Dejar otro recordatorio</button>
+  </section>
+
+  <p class="pie">Esta página solo sirve para dejar recordatorios; no muestra nada de la agenda de Riki.<br>
+    <button type="button" id="cambiarClave">Cambiar la clave</button></p>
+</main>
+
+<script>
+(function () {
+  var SERVIDOR = 'https://script.google.com/macros/s/AKfycbyNr4UMRVKuk52sAPkn3ukW0cONKMu-Y9WZC4FxNZyppn0EkmKVGvyBFh5MxuSRCG6k1A/exec';
+  var $ = function (id) { return document.getElementById(id); };
+  function leer(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function borrar(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  // La clave puede venir en el enlace (?clave=...): se guarda y se saca de la barra.
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.get('clave')) { guardar('recordar_clave', q.get('clave')); history.replaceState(null, '', location.pathname); }
+  } catch (e) {}
+
+  function mostrarClave(si) { $('campoClave').classList.toggle('oculto', !si); }
+  mostrarClave(!leer('recordar_clave'));
+  $('nombre').value = leer('recordar_nombre');
+
+  function llamar(funcion, args) {
+    var clave = leer('recordar_clave') || $('clave').value.trim();
+    var url = SERVIDOR + '?clave=' + encodeURIComponent(clave) + '&funcion=' + encodeURIComponent(funcion) +
+              '&args=' + encodeURIComponent(JSON.stringify(args || [])) + '&_=' + Date.now();
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var corte = setTimeout(function () { if (ctrl) ctrl.abort(); }, 45000);
+    return fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .finally(function () { clearTimeout(corte); })
+      .then(function (j) {
+        if (!j.ok) {
+          if (/clave/i.test(j.error || '') && !/intentos/i.test(j.error || '')) { borrar('recordar_clave'); mostrarClave(true); }
+          throw new Error(j.error || 'No se pudo guardar');
+        }
+        return j.resultado;
+      });
+  }
+
+  // Días rápidos
+  function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function masDias(n) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; }
+  var NOMBRES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  $('fecha').min = iso(masDias(0));
+  function pintarDias() {
+    var caja = $('dias'); caja.innerHTML = '';
+    var ops = [[iso(masDias(0)), 'Hoy'], [iso(masDias(1)), 'Mañana']];
+    for (var i = 2; i <= 6; i++) { var d = masDias(i); ops.push([iso(d), NOMBRES[d.getDay()] + ' ' + d.getDate()]); }
+    ops.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'dia'; b.textContent = o[1];
+      b.setAttribute('aria-pressed', $('fecha').value === o[0]);
+      b.onclick = function () { $('fecha').value = o[0]; pintarDias(); };
+      caja.appendChild(b);
+    });
+  }
+  $('fecha').addEventListener('input', pintarDias);
+  pintarDias();
+
+  function aviso(t, tipo) { $('aviso').textContent = t || ''; $('aviso').className = 'aviso' + (tipo ? ' ' + tipo : ''); }
+
+  function cargarProyectos() {
+    if (!leer('recordar_clave')) return;
+    llamar('proyectosCompartidos').then(function (lista) {
+      var sel = $('proyecto'); sel.length = 1;
+      (lista || []).forEach(function (n) { var o = document.createElement('option'); o.value = o.textContent = n; sel.appendChild(o); });
+      $('campoProyecto').classList.toggle('oculto', !(lista && lista.length));
+    }).catch(function () {});
+  }
+  cargarProyectos();
+
+  $('form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var clave = leer('recordar_clave') || $('clave').value.trim();
+    var nombre = $('nombre').value.trim(), motivo = $('motivo').value.trim(), fecha = $('fecha').value;
+    if (!clave) { aviso('Falta la clave que te pasó Riki.', 'error'); $('clave').focus(); return; }
+    if (!nombre) { aviso('Escribí tu nombre.', 'error'); $('nombre').focus(); return; }
+    if (!motivo) { aviso('Escribí qué tiene que recordar.', 'error'); $('motivo').focus(); return; }
+    if (!fecha) { aviso('Elegí para cuándo.', 'error'); return; }
+    if (!leer('recordar_clave')) guardar('recordar_clave', clave);
+    guardar('recordar_nombre', nombre);
+    $('enviar').disabled = true; aviso('Enviando…');
+    llamar('dejarRecordatorio', [nombre, motivo, fecha, $('proyecto').value]).then(function () {
+      mostrarClave(false); aviso('');
+      var d = new Date(fecha + 'T12:00:00');
+      $('listoTexto').textContent = 'Riki lo va a ver el ' + d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }) + '.';
+      $('form').style.display = 'none'; $('listo').style.display = 'block';
+      cargarProyectos();
+    }).catch(function (e) {
+      aviso(e.name === 'AbortError' ? 'Tardó demasiado. Probá de nuevo.' : (e.message || 'No se pudo guardar. Probá de nuevo.'), 'error');
+    }).finally(function () { $('enviar').disabled = false; });
+  });
+
+  $('otro').onclick = function () {
+    $('motivo').value = ''; $('fecha').value = ''; pintarDias();
+    $('listo').style.display = 'none'; $('form').style.display = ''; $('motivo').focus();
+  };
+  $('cambiarClave').onclick = function () { borrar('recordar_clave'); mostrarClave(true); $('clave').value = ''; $('clave').focus(); };
+})();
+</script>
+</body>
+</html>
