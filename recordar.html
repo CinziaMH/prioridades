@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Recordale a Riki">
+<meta name="apple-mobile-web-app-title" content="Agenda de Riki">
 <meta name="theme-color" content="#f6f7f8">
-<title>Recordale a Riki</title>
+<title>Agregar a la agenda de Riki</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%232c6cc0'/><path d='M30 52l14 14 28-32' stroke='white' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
@@ -62,18 +62,18 @@
 </head>
 <body>
 <main>
-  <h1>Recordale algo a Riki</h1>
-  <p class="bajada">Dejale un recordatorio con fecha. Le aparece en su agenda.</p>
+  <h1>Agregar a la agenda de Riki</h1>
+  <p class="bajada">Cargá un tema con fecha y le aparece en su agenda ese día.</p>
 
   <form id="form" autocomplete="on">
     <label id="campoClave" class="oculto">Clave
       <input type="password" id="clave" inputmode="numeric" autocomplete="off" placeholder="La clave que te pasó Riki">
     </label>
     <label>Tu nombre
-      <input type="text" id="nombre" maxlength="40" autocomplete="given-name" placeholder="Ej.: Agustina">
+      <input type="text" id="nombre" maxlength="40" autocomplete="given-name" placeholder="Ej.: Juan Ignacio">
     </label>
-    <label>¿Qué tiene que recordar?
-      <textarea id="motivo" maxlength="200" placeholder="Ej.: Llevar a Valentino al médico"></textarea>
+    <label>¿Qué hay que agendar?
+      <textarea id="motivo" maxlength="200" placeholder="Ej.: Revisar la cotización de paneles con el proveedor"></textarea>
     </label>
     <div>
       <label for="fecha" style="margin-bottom:8px">¿Para cuándo?</label>
@@ -83,7 +83,7 @@
     <label id="campoProyecto" class="oculto"><span>Proyecto <span class="opcional">(opcional)</span></span>
       <select id="proyecto"><option value="">Ninguno</option></select>
     </label>
-    <button class="enviar" id="enviar" type="submit">Enviar recordatorio</button>
+    <button class="enviar" id="enviar" type="submit">Agregar a la agenda</button>
     <p class="aviso" id="aviso" role="status"></p>
   </form>
 
@@ -91,10 +91,10 @@
     <div class="tilde">✓</div>
     <h2>¡Listo!</h2>
     <p id="listoTexto">Riki ya lo tiene en su agenda.</p>
-    <button class="secundario" type="button" id="otro">Dejar otro recordatorio</button>
+    <button class="secundario" type="button" id="otro">Agregar otro tema</button>
   </section>
 
-  <p class="pie">Esta página solo sirve para dejar recordatorios; no muestra nada de la agenda de Riki.<br>
+  <p class="pie">Esta página solo sirve para agregar temas; no muestra nada de la agenda de Riki.<br>
     <button type="button" id="cambiarClave">Cambiar la clave</button></p>
 </main>
 
@@ -172,11 +172,11 @@
     var nombre = $('nombre').value.trim(), motivo = $('motivo').value.trim(), fecha = $('fecha').value;
     if (!clave) { aviso('Falta la clave que te pasó Riki.', 'error'); $('clave').focus(); return; }
     if (!nombre) { aviso('Escribí tu nombre.', 'error'); $('nombre').focus(); return; }
-    if (!motivo) { aviso('Escribí qué tiene que recordar.', 'error'); $('motivo').focus(); return; }
+    if (!motivo) { aviso('Escribí qué hay que agendar.', 'error'); $('motivo').focus(); return; }
     if (!fecha) { aviso('Elegí para cuándo.', 'error'); return; }
     if (!leer('recordar_clave')) guardar('recordar_clave', clave);
     guardar('recordar_nombre', nombre);
-    $('enviar').disabled = true; aviso('Enviando…');
+    $('enviar').disabled = true; aviso('Agregando…');
     llamar('dejarRecordatorio', [nombre, motivo, fecha, $('proyecto').value]).then(function () {
       mostrarClave(false); aviso('');
       var d = new Date(fecha + 'T12:00:00');
