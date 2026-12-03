@@ -90,7 +90,11 @@
   .tarjeta .en-plan { color: var(--ok); }
   .tarjeta .proy { color: var(--texto); font-weight: 600; }
   .tarjeta .sinp { font-style: italic; }
+  .tarjeta.ajena { --color: #b28cf0; background: rgba(178,140,240,.10); }
+  .tarjeta .deotro { color: #b28cf0; font-weight: 600; }
   .tarjeta.hecha { opacity: .5; }
+  .fila-hora { display: flex; gap: 8px; align-items: center; }
+  .fila-hora input { width: 140px; }
   .tarjeta.hecha .titulo { text-decoration: line-through; }
   .hechas-sep { color: var(--tenue); font-size: 13px; margin: 6px 2px 0; }
   .vacio { color: var(--tenue); font-size: 14px; padding: 6px 2px; }
@@ -180,6 +184,8 @@
 
   html[data-tema="claro"] .tarjeta { background: #fff; border: 1px solid var(--linea); border-left: 3px solid var(--color, var(--tenue)); border-radius: 8px; }
   html[data-tema="claro"] .tarjeta .titulo { font-size: 16px; }
+  html[data-tema="claro"] .tarjeta.ajena { --color: #7c4dcc; background: #f4effc; border-color: #ddd0f3; border-left-color: #7c4dcc; }
+  html[data-tema="claro"] .tarjeta .deotro { color: #6a3fb8; }
   html[data-tema="claro"] .bandeja .zona { border-color: var(--linea); }
 
   html[data-tema="claro"] .cifra, html[data-tema="claro"] .opciones button { background: #fff; }
@@ -391,6 +397,8 @@
     <h3>Día</h3>
     <div class="dias" id="aDias"></div>
     <input type="date" id="aFecha" class="oculto" tabindex="-1" aria-hidden="true">
+    <h3>Hora</h3>
+    <div class="fila-hora"><input type="time" id="aHora" class="campo" aria-label="Hora"><button class="boton sec" type="button" id="aSinHora">Sin hora</button></div>
     <h3>Cuadrante</h3>
     <div class="opciones" id="aCuadrantes"></div>
     <h3>Proyecto</h3>
@@ -430,7 +438,7 @@
   /* ---------- Conexión con el servidor (Apps Script) ----------
      Imita google.script.run para que el resto del código no cambie. */
   var SERVIDOR = 'https://script.google.com/macros/s/AKfycbyNr4UMRVKuk52sAPkn3ukW0cONKMu-Y9WZC4FxNZyppn0EkmKVGvyBFh5MxuSRCG6k1A/exec';   // dirección /exec del Apps Script; si queda vacía se pide la primera vez
-  var FUNCIONES = ['datos', 'procesarPedidos', 'cambiarFecha', 'moverTarea', 'asignarProyecto', 'marcarTarea', 'agregarTarea', 'guardarPlan', 'guardarFoco', 'rendimiento'];
+  var FUNCIONES = ['datos', 'procesarPedidos', 'cambiarFecha', 'cambiarHora', 'moverTarea', 'asignarProyecto', 'marcarTarea', 'agregarTarea', 'guardarPlan', 'guardarFoco', 'rendimiento'];
 
   function leerLocal(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function guardarLocal(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -624,8 +632,10 @@
 
   function tarjeta(t, enPlanHoy) {
     var el = document.createElement('div');
-    el.className = 'tarjeta' + (t.hecha ? ' hecha' : '');
-    el.style.setProperty('--color', COLOR[t.cuadrante] || 'var(--tenue)');
+    // Lo que agregan otras personas desde la página de agenda se ve en violeta.
+    var deOtro = /^(Lo agendó|Recordatorio que dejó) (.+?) el \d{4}-/.exec(t.nota || '');
+    el.className = 'tarjeta' + (t.hecha ? ' hecha' : '') + (deOtro ? ' ajena' : '');
+    if (!deOtro) el.style.setProperty('--color', COLOR[t.cuadrante] || 'var(--tenue)');
     el.draggable = true;
 
     var marca = document.createElement('input');
@@ -637,11 +647,13 @@
     el.appendChild(marca); el.appendChild(tit);
 
     var datos = [];
+    if (deOtro) datos.push(['deotro', 'Lo agendó ' + deOtro[2]]);
     var p = t.proyecto && proyecto(t.proyecto);
     datos.push(p ? ['proy', p.nombre] : ['sinp', 'Sin proyecto']);
+    var conHora = t.hora ? ' ' + t.hora : '';
     if (t.vence) {
-      if (!t.hecha && t.vence < D.hoy) datos.push(['vencida', 'Vencida ' + textoFecha(t.vence)]);
-      else datos.push(['', t.vence === D.hoy ? 'Hoy' : textoFecha(t.vence)]);
+      if (!t.hecha && t.vence < D.hoy) datos.push(['vencida', 'Vencida ' + textoFecha(t.vence) + conHora]);
+      else datos.push(['', (t.vence === D.hoy ? 'Hoy' : textoFecha(t.vence)) + conHora]);
     } else if (!t.hecha) {
       datos.push(['sinfecha', 'Falta fecha']);
     }
@@ -976,13 +988,22 @@
   function pintarAcciones() {
     var t = tarea(abierta); if (!t) return;
     $('aTitulo').textContent = t.titulo;
-    $('aDatos').textContent = (t.hecha ? 'Hecha' : 'Pendiente') + (t.vence ? ', fecha ' + textoFecha(t.vence) : ', sin fecha') + (t.nota ? '. ' + t.nota : '');
+    $('aDatos').textContent = (t.hecha ? 'Hecha' : 'Pendiente') + (t.vence ? ', fecha ' + textoFecha(t.vence) : ', sin fecha') + (t.hora ? ' a las ' + t.hora : '') + (t.nota ? '. ' + t.nota : '');
 
     pintarDias($('aDias'), t.vence || '', function (f) {
       if ((t.vence || '') === f) return;
       t.vence = f; pintar(); pintarAcciones();
       llamar('cambiarFecha', [t.id, f]);
     }, 'aFecha');
+
+    $('aHora').value = t.hora || '';
+    var ponerHora = function (h) {
+      if ((t.hora || '') === h) return;
+      t.hora = h; pintar(); pintarAcciones();
+      llamar('cambiarHora', [t.id, h]);
+    };
+    $('aHora').onchange = function () { ponerHora($('aHora').value); };
+    $('aSinHora').onclick = function () { $('aHora').value = ''; ponerHora(''); };
 
     var c = $('aCuadrantes'); c.innerHTML = '';
     [1, 2, 3, 4].forEach(function (q) {

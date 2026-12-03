@@ -36,7 +36,7 @@
   label { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
   .opcional { color: var(--tenue); font-weight: 400; }
   input, select, textarea, button { font: inherit; color: inherit; }
-  input[type=text], input[type=password], input[type=date], select, textarea {
+  input[type=text], input[type=password], input[type=date], input[type=time], select, textarea {
     width: 100%; background: var(--fondo); border: 1px solid var(--linea); border-radius: 9px;
     padding: 11px 12px; font-weight: 400; font-size: 17px;
   }
@@ -80,6 +80,9 @@
       <div class="dias" id="dias" role="group" aria-label="Día"></div>
       <input type="date" id="fecha" style="margin-top:10px">
     </div>
+    <label>Hora <span class="opcional">(opcional)</span>
+      <input type="time" id="hora">
+    </label>
     <label id="campoProyecto" class="oculto"><span>Proyecto <span class="opcional">(opcional)</span></span>
       <select id="proyecto"><option value="">Ninguno</option></select>
     </label>
@@ -169,7 +172,7 @@
   $('form').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var clave = leer('recordar_clave') || $('clave').value.trim();
-    var nombre = $('nombre').value.trim(), motivo = $('motivo').value.trim(), fecha = $('fecha').value;
+    var nombre = $('nombre').value.trim(), motivo = $('motivo').value.trim(), fecha = $('fecha').value, hora = $('hora').value;
     if (!clave) { aviso('Falta la clave que te pasó Riki.', 'error'); $('clave').focus(); return; }
     if (!nombre) { aviso('Escribí tu nombre.', 'error'); $('nombre').focus(); return; }
     if (!motivo) { aviso('Escribí qué hay que agendar.', 'error'); $('motivo').focus(); return; }
@@ -177,10 +180,10 @@
     if (!leer('recordar_clave')) guardar('recordar_clave', clave);
     guardar('recordar_nombre', nombre);
     $('enviar').disabled = true; aviso('Agregando…');
-    llamar('dejarRecordatorio', [nombre, motivo, fecha, $('proyecto').value]).then(function () {
+    llamar('dejarRecordatorio', [nombre, motivo, fecha, $('proyecto').value, hora]).then(function () {
       mostrarClave(false); aviso('');
       var d = new Date(fecha + 'T12:00:00');
-      $('listoTexto').textContent = 'Riki lo va a ver el ' + d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }) + '.';
+      $('listoTexto').textContent = 'Riki lo va a ver el ' + d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }) + (hora ? ' a las ' + hora : '') + '.';
       $('form').style.display = 'none'; $('listo').style.display = 'block';
       cargarProyectos();
     }).catch(function (e) {
@@ -189,7 +192,7 @@
   });
 
   $('otro').onclick = function () {
-    $('motivo').value = ''; $('fecha').value = ''; pintarDias();
+    $('motivo').value = ''; $('fecha').value = ''; $('hora').value = ''; pintarDias();
     $('listo').style.display = 'none'; $('form').style.display = ''; $('motivo').focus();
   };
   $('cambiarClave').onclick = function () { borrar('recordar_clave'); mostrarClave(true); $('clave').value = ''; $('clave').focus(); };
